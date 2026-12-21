@@ -66,6 +66,15 @@ const Panel = () => {
         Ranked against this ticket, from the last 30 commits on <Strong>{state.repo}</Strong>.
       </Text>
 
+      {state.exposure && (
+        <SectionMessage appearance="warning" title="Still live">
+          <Text>
+            That commit went in {state.exposure.hours} hours ago. At {state.exposure.perHour} orders
+            an hour, about {state.exposure.orders} orders have gone through this checkout since then.
+          </Text>
+        </SectionMessage>
+      )}
+
       {opened && (
         <SectionMessage appearance="success" title="Revert pull request opened">
           <Text>

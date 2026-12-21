@@ -35,9 +35,23 @@ export async function suspectsFor(issueKey) {
     commits,
   );
 
+  // How long the top suspect has been live, turned into orders using the
+  // number the admin set. This is arithmetic on their own figure, not a claim
+  // that every one of those orders failed.
+  const top = ranked[0];
+  const perHour = Number(config.settings.ordersPerHour ?? 0);
+  let exposure = null;
+  if (clear && top && perHour > 0) {
+    const hours = (Date.now() - new Date(top.date).getTime()) / 3_600_000;
+    if (hours > 0) {
+      exposure = { hours: Number(hours.toFixed(1)), orders: Math.round(hours * perHour), perHour };
+    }
+  }
+
   return {
     ok: true,
     clear,
+    exposure,
     issue: { key: issue.key, summary: issue.summary },
     repo: `${config.settings.owner}/${config.settings.repo}`,
     suspects: ranked.slice(0, 3).map((c) => ({

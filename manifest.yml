@@ -6,7 +6,7 @@ modules:
         function: resolver
       render: native
       title: Fixloop
-      icon: https://developer.atlassian.com/platform/forge/images/icons/issue-panel-icon.svg
+      icon: https://raw.githubusercontent.com/Kingnanaweb3/fixloop-forge/main/icon.svg
       description: The commit that most likely broke production, with the evidence.
 
   jira:adminPage:
