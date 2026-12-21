@@ -1,0 +1,114 @@
+modules:
+  jira:issuePanel:
+    - key: fixloop-panel
+      resource: panel
+      resolver:
+        function: resolver
+      render: native
+      title: Fixloop
+      icon: https://developer.atlassian.com/platform/forge/images/icons/issue-panel-icon.svg
+      description: The commit that most likely broke production, with the evidence.
+
+  jira:adminPage:
+    - key: fixloop-settings
+      resource: settings
+      resolver:
+        function: resolver
+      render: native
+      title: Fixloop settings
+
+  rovo:agent:
+    - key: fixloop-agent
+      name: Fixloop
+      description: >
+        Finds the commit that most likely broke production for a Jira issue,
+        explains why, and opens a revert pull request for a human to merge.
+      prompt: >
+        You help an on-call engineer find the change that broke production.
+
+        When the user names a Jira issue, call find-suspects with its key.
+        Report the top suspect in plain language: the short hash, the commit
+        message, and the reasons it scored highest. Say how it compares with
+        the runner-up. If the result says there is no clear suspect, say so
+        plainly instead of picking the top of the list anyway.
+
+        Only call open-revert-pr when the user asks for it. It opens a pull
+        request; it never merges. After it runs, give the pull request link
+        and say that a person still has to review and merge it.
+
+        If the result says the revert is not safe, explain which later commits
+        changed the same files, and do not try again.
+
+        Never invent a commit hash, a file name or a reason. Everything you
+        say must come from the action's result.
+      conversationStarters:
+        - What broke in SHOP-1?
+        - Open a revert PR for the top suspect
+      actions:
+        - find-suspects
+        - open-revert-pr
+
+  action:
+    - key: find-suspects
+      name: Find the commit that broke it
+      function: findSuspects
+      actionVerb: GET
+      description: >
+        Given a Jira issue key, ranks recent commits against the ticket and
+        returns the most likely culprits with the evidence for each.
+      inputs:
+        issueKey:
+          title: Issue key
+          type: string
+          required: true
+          description: The Jira issue to investigate, for example SHOP-1.
+
+    - key: open-revert-pr
+      name: Open a revert pull request
+      function: openRevertPr
+      actionVerb: CREATE
+      description: >
+        Opens a pull request reverting a commit. Refuses if a later commit
+        changed the same files. Never merges.
+      inputs:
+        issueKey:
+          title: Issue key
+          type: string
+          required: true
+          description: The Jira issue this fix is for.
+        commitHash:
+          title: Commit hash
+          type: string
+          required: true
+          description: The commit to revert, as returned by find-suspects.
+
+  function:
+    - key: resolver
+      handler: index.handler
+    - key: findSuspects
+      handler: index.findSuspects
+    - key: openRevertPr
+      handler: index.openRevertPr
+
+resources:
+  - key: panel
+    path: src/frontend/panel.jsx
+  - key: settings
+    path: src/frontend/settings.jsx
+
+permissions:
+  scopes:
+    - "read:jira-work"
+    - "write:jira-work"
+    - "storage:app"
+  external:
+    fetch:
+      backend:
+        - "https://api.github.com"
+
+app:
+  runtime:
+    name: nodejs26.x
+    memoryMB: 256
+    architecture: arm64
+  id: ari:cloud:ecosystem::app/a954186b-555f-4206-a6f3-932adfd6ff4a

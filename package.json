@@ -1,0 +1,19 @@
+{
+  "name": "fixloop",
+  "version": "1.0.0",
+  "description": "Finds the commit that broke production and opens a revert PR, inside Jira.",
+  "type": "module",
+  "main": "index.js",
+  "private": true,
+  "license": "MIT",
+  "scripts": {
+    "test": "node test/suspects.test.mjs && node test/revert.test.mjs"
+  },
+  "dependencies": {
+    "@forge/api": "^5.1.0",
+    "@forge/bridge": "^5.4.0",
+    "@forge/react": "^11.3.0",
+    "@forge/resolver": "^1.6.9",
+    "react": "^18.3.1"
+  }
+}
