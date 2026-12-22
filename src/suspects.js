@@ -59,6 +59,15 @@ export function rankSuspects(issue, commits) {
   const keywords = keywordsInText(text);
   const startedAt = issue.incidentStartedAt ?? issue.created ?? new Date().toISOString();
 
+  const names = (c) =>
+    (c.files ?? []).some(({ path: p }) =>
+      tracePaths.some((t) => p === t || p.endsWith(`/${t}`) || basename(p) === basename(t)));
+
+  // The last commit to touch the named file before things broke.
+  const lastTouch = commits
+    .filter((c) => names(c) && hoursBetween(startedAt, c.date) >= 0)
+    .sort((a, b) => new Date(b.date) - new Date(a.date))[0];
+
   const ranked = commits
     .map((c) => {
       const files = c.files ?? [];
@@ -108,6 +117,11 @@ export function rankSuspects(issue, commits) {
       } else if (before > 6 && before <= 24) {
         score += 10;
         reasons.push(`Landed ${before.toFixed(1)}h before the incident (+10)`);
+      } else if (before > 24 && c === lastTouch) {
+        // A bug found days later: no commit is recent, but the last one to
+        // change the broken file is still a better bet than the ones under it.
+        score += 10;
+        reasons.push('Last change to that file before the incident (+10)');
       } else if (before < 0) {
         reasons.push('Landed after the incident started (+0)');
       }

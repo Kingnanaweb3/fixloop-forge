@@ -55,6 +55,12 @@ check('only picks up words the ticket really uses', () => {
 });
 
 check('a stack trace beats an older commit to the same file', () => {
+  // Same history, ticket raised weeks later: still the last change to the file.
+  const late = rankSuspects(
+    { summary: 'Checkout broken, totals show NaN',
+      description: 'TypeError at src/checkout/total.js:7 total.toFixed is not a function',
+      incidentStartedAt: '2027-01-06T10:00:00Z' }, COMMITS).ranked[0];
+  assert.match(late.message, /rounding/i);
   const { ranked, clear } = rankSuspects(SHOP_1, COMMITS);
   assert.equal(clear, true);
   assert.equal(ranked[0].hash, 'fffffff', `top was ${ranked[0].hash}`);

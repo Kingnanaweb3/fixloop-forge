@@ -26,7 +26,7 @@ the commit changed files in the area the ticket talks about, like checkout or lo
 
 the commit message mentions that same area. 5 points each, 15 at most.
 
-the commit landed in the 6 hours before the incident. 20 points. if it landed between 6 and 24 hours before, 10 points. if it landed after the incident started, nothing at all, because it cannot be the cause.
+the commit landed in the 6 hours before the incident. 20 points. if it landed between 6 and 24 hours before, 10 points. if it landed after the incident started, nothing at all, because it cannot be the cause. if every commit is older than a day, the last one to change the broken file gets 10 points.
 
 the commit touched config, env files or dependencies. 10 points.
 
@@ -71,6 +71,21 @@ it never shows your token. the token lives in forge secret storage. the settings
 5. save.
 
 then open any ticket that has an error in it. the panel shows up on the ticket.
+
+## try it yourself, about 5 minutes
+
+you need a jira cloud site where you are an admin, and a github account.
+
+1. install fixloop with the installation link.
+2. fork https://github.com/Kingnanaweb3/fixloop-demo-shop to your own github. keep the main branch only.
+3. on github, make a fine grained token for that fork. give it read and write on contents, and read and write on pull requests.
+4. in jira, open settings, then marketplace apps, then fixloop settings. put in your github username, fixloop-demo-shop, main, 40 orders an hour, and the token. save.
+5. make a new bug ticket. title: `Checkout broken, totals show NaN`. description: `TypeError at src/checkout/total.js:7 total.toFixed is not a function`
+6. on the ticket, click the apps button under the title and pick fixloop. the panel opens with the top suspect, which is the price rounding commit.
+7. click open revert pr, then look at the pull request on your fork.
+8. to ask in chat, open rovo, switch to the fixloop agent, and ask which commit broke your ticket.
+
+the commits get older every day, so your score will read 80 and not the 90 in the video. the suspect is the same.
 
 ## running the tests
 
