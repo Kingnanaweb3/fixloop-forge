@@ -24,6 +24,10 @@ If you use the Fixloop agent in Rovo, the results are handled by Atlassian Rovo 
 
 The developer does not run a separate server or database for Fixloop. There are no ads and no trackers, and your data is not sold.
 
+## App logs
+
+Atlassian Forge records technical logs when the app runs, such as errors. The developer uses them only to fix problems. Fixloop does not write your ticket text or your token to the logs. A site admin can turn off log access at admin.atlassian.com.
+
 ## Removing your data
 
 Uninstall Fixloop from your Jira site. Stored settings are then handled under Atlassian's Forge data rules. You should also delete the access token in your GitHub settings.
